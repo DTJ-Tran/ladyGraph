@@ -10,7 +10,7 @@
 
 LadyGraph is a knowledge-graph index over business internal documents. Those documents can include skills, policies and guidelines, or business-application configurations. It accepts documents from other systems: a vector database (where the documents have already been chunked), an ACID database such as SQL or Postgres, a document-oriented database, or simply JSON files. It uses an LLM to find the concepts in them, and records those concepts, how they relate, and exactly where each one is grounded. A question is answered by walking that index, and the answer carries a pointer to the original text.
 
-**Documentation:** <[https://daves-tran.mintlify.app/](https://ladygraph.io.vn/)>
+**Documentation:** <[https://ladygraph.io.vn/](https://ladygraph.io.vn/)>
 
 ### Where documents come from
 
