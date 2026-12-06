@@ -1,0 +1,6 @@
+# Mode 1: llm_okf (the default). A model reads the document and lists the concepts and relations.
+# Needs only `llm`. Nothing here is a tagger setting.
+extractor:
+  kind: llm_okf
+  llm: {backend: litert, model: models/gemma-4-E2B-it-gpu.litertlm, device: gpu}
+  # or a model behind a gateway you run:  llm: {backend: litellm, model: my-alias, api_base: "http://localhost:4000/v1", api_key_env: MY_KEY}

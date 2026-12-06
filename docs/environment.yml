@@ -1,0 +1,15 @@
+# Conda environment for LadyGraph.
+#   conda env create -f docs/environment.yml        (from the ladyGraph/ folder)
+#   conda activate ladygraph
+#   PYTHONPATH=. python ladygraph/tutorial/01_core/hello_core.py
+# Update later with:   conda env update -f docs/environment.yml --prune
+# The pip step reads requirements.txt next to this file (docs/requirements.txt), the single list of packages.
+# conda resolves that path from this file's folder, so the command works from any directory.
+name: ladygraph
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - -r requirements.txt

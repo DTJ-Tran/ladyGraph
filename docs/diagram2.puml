@@ -1,0 +1,35 @@
+@startuml ladygraph-indexing
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Indexing path: Documents in, a saved Contribution out
+
+System_Ext(postgres, "PostgreSQL", "Documents and passages")
+System_Ext(llmsvc, "LLM service", "Gemma on Modal, or Gemini on Vertex AI")
+System_Ext(embsvc, "Embedding model", "EmbeddingGemma on this machine, or Vertex AI")
+SystemDb_Ext(index, "Index", "index.lbdb file, or a Flight server")
+
+Container_Boundary(lg, "LadyGraph", "Python 3.12 library") {
+    Component(update, "run_update", "core/pipeline.py", "Compares document versions, extracts only what changed, validates, applies")
+    Component(source, "SqlSource", "sources/sql.py", "manifest and read: valid Documents with passages and access labels")
+    Component(validity, "validity", "core/validity.py", "A Document is indexed only while it is in force")
+    Component(extractor, "LlmOkfExtractor", "extractors/llm_okf.py", "Prompts the model, places concepts in contexts, quotes exact text")
+    Component(llmc, "AdkLlmClient", "llm/adk.py", "Structured JSON answer, retries, schema repair")
+    Component(embedder, "Embedder", "embedding/", "LiteRtEmbedder or VertexEmbedder")
+    Component(validate, "validate", "core/validate.py", "Checks the ontology, and that every quote is in the real text")
+    Component(store, "GraphStore", "stores/", "Plans the save, runs it as one transaction")
+    Component(merge, "apply_contribution", "core/merge.py", "Ownership rules: remove, restamp, merge, check orphans")
+}
+
+Rel(update, source, "1. reads valid Documents")
+Rel(source, postgres, "SQL")
+Rel(source, validity, "Filters by validity period")
+Rel(update, extractor, "2. changed Document in")
+Rel(extractor, llmc, "3. asks for concepts")
+Rel(llmc, llmsvc, "HTTPS")
+Rel(extractor, embedder, "4. embeds descriptions")
+Rel(embedder, embsvc, "Embeds")
+Rel(update, validate, "5. checks the Contribution")
+Rel(update, store, "6. apply")
+Rel(store, merge, "Runs the merge rules while planning")
+Rel(store, index, "Saves, one transaction per document")
+@enduml

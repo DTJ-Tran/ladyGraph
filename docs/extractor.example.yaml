@@ -1,0 +1,19 @@
+# The `extractor:` section of ladygraph.yaml: the feature flag for how concepts are found. Leave the section out for the first version.
+# LADYGRAPH_EXTRACTOR=ner (or translate_ner, llm_okf) overrides `kind` for one run, without editing this file.
+extractor:
+  kind: ner                     # llm_okf (default) | ner | translate_ner
+  llm:                          # the model that places concepts; llm_okf also uses it to read the document
+    backend: litert
+    model: model/gemma-4-E2B-it-gpu.litertlm
+    device: gpu
+  ner:
+    tagger:
+      tflite: model/tflite/gliner_gpu.tflite
+      tokenizer: model/gliner_small-v2.5     # local checkpoint folder (tokenizer.json + gliner_config.json), or a Hugging Face name
+      device: gpu
+    labels:                     # tagger label -> ontology type; only these labels are asked for
+      organization: unit
+      "performance indicator": rule
+    threshold: 0.5
+    window_words: 8             # a converted model takes about 15 words: text is cut into windows of this size
+    overlap_words: 2

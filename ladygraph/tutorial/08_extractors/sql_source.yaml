@@ -1,0 +1,106 @@
+
+sources:
+  - name: policies                      # label of this source (logs, errors); not a database name
+    kind: sql
+    scheme: pg                          # passage addresses: pg://<scope>/<unit>#<anchor>
+    document_scheme: pgdoc              # the document's own address: pgdoc://<scope>/<unit>
+    shape: assemble                     # many rows -> one Document
+
+    # 1. Connection: one entry per database; values come from the environment
+    #    (one database holds every table below, so there is a single connection)
+    connections:
+      portal: { dsn: env:PG_DB_URL }
+
+    # 2. Schema: the tables mined, their keys, and how they relate
+    tables:
+      documents:
+        connection: portal
+        key: document_id
+        columns: [document_id, domain_id, file_name, doc_type, confidentiality, sub_category, tags,
+                  effective_date, expiry_date, status, publish_status,
+                  source_uri, created_at, amends_document_id, amendment_type]
+      document_versions:
+        connection: portal
+        key: [document_id, version_number]
+        columns: [version_id, document_id, version_number, checksum, storage_path, created_at]
+      document_amendments:
+        connection: portal
+        key: id
+        columns: [id, domain_id, amending_document_id, amended_document_id, amendment_type, created_at]
+      upload_jobs:
+        connection: portal
+        key: job_id
+        columns: [job_id, document_id, status, kind]
+      rag_chunks:
+        connection: portal
+        key: chunk_id
+        columns: [chunk_id, document_id, domain_id, seq, section_title, node_type, node_path,
+                  breadcrumbs, is_leaf, text]   # text, never text_norm
+
+    relationships:                      # cardinality, source -> target
+      - { from: documents.document_id, to: document_versions.document_id,   cardinality: 1:N, pick: latest }
+      - { from: documents.document_id, to: rag_chunks.document_id,          cardinality: 1:N, order_by: seq }
+      - { from: documents.document_id, to: document_amendments.amended_document_id, cardinality: 1:N }
+
+    # 3. Mining queries: named parameters, never string-formatted.
+    #    A query runs on `connection` (default: the first one declared). `manifest` and `document`
+    #    must return the same version, metadata and date columns, or every update would see a change.
+    queries:
+      manifest: |                       # cheap; one row per valid document, latest version
+        SELECT d.document_id AS unit, d.domain_id AS scope, v.version_number, v.checksum,
+               d.doc_type, d.confidentiality, d.sub_category, d.tags,
+               d.effective_date, d.expiry_date, d.status, d.publish_status
+        FROM documents d
+        JOIN document_versions v ON v.document_id = d.document_id
+         AND v.version_number = (SELECT max(version_number) FROM document_versions
+                                 WHERE document_id = d.document_id)
+        WHERE d.domain_id = :scope
+          AND d.status = 'active' AND d.publish_status = 'published'
+          AND NOT EXISTS (SELECT 1 FROM upload_jobs j
+                          WHERE j.document_id = d.document_id
+                            AND j.status NOT IN ('completed', 'failed'))
+      document: |
+        SELECT d.file_name, d.document_id AS unit, d.domain_id AS scope, v.version_number, v.checksum,
+               d.doc_type, d.confidentiality, d.sub_category, d.tags,
+               d.effective_date, d.expiry_date, d.status, d.publish_status
+        FROM documents d
+        JOIN document_versions v ON v.document_id = d.document_id
+         AND v.version_number = (SELECT max(version_number) FROM document_versions
+                                 WHERE document_id = d.document_id)
+        WHERE d.document_id = :unit
+      passages: |                       # leaf chunks only: parent rows repeat their children's text
+        SELECT c.text, c.breadcrumbs,
+               COALESCE(c.node_path, 'SEQ_' || c.seq::text) AS anchor   -- 389 leaf chunks have no node_path
+        FROM rag_chunks c
+        WHERE c.document_id = :unit AND c.is_leaf
+        ORDER BY c.seq
+      passages_digest: |                # optional: lets `manifest` detect chunk changes without reading text
+        SELECT document_id AS unit,
+               md5(string_agg(md5(text), '' ORDER BY seq)) AS digest
+        FROM rag_chunks WHERE is_leaf GROUP BY document_id
+      replacements: |                   # valid documents that REPLACE another: the replaced unit and the replacing date
+        SELECT a.amended_document_id AS unit, r.effective_date
+        FROM document_amendments a
+        JOIN documents r ON r.document_id = a.amending_document_id
+        WHERE a.domain_id = :scope AND a.amendment_type = 'replacement'
+          AND r.status = 'active' AND r.publish_status = 'published'
+        UNION ALL
+        SELECT r.amends_document_id AS unit, r.effective_date
+        FROM documents r
+        WHERE r.domain_id = :scope AND r.amendment_type = 'replacement'
+          AND r.amends_document_id IS NOT NULL
+          AND r.status = 'active' AND r.publish_status = 'published'
+      get_scope: |
+        SELECT DISTINCT domain_id, display_name FROM domains
+    # 4. Mapping: query columns -> Document fields (left: a Document or Passage field, right: a column)
+    map:
+      title: file_name
+      metadata: { topics: tags, group: sub_category, doc_type: doc_type }
+      access_labels: [confidentiality]
+      valid_from: effective_date
+      valid_until: expiry_date          # the adapter takes the earlier of this and any `replacements` date
+      version:
+        file: [version_number, checksum]            # -> DocVersion.file
+        metadata: [doc_type, confidentiality, sub_category, tags, effective_date, expiry_date, status, publish_status]
+                                                    # columns hashed into DocVersion.metadata
+      passage: { text: text, anchor: anchor, section: breadcrumbs }

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ladygraph"
+version = "0.1.0"
+description = "LadyGraph: a concept index over knowledge that lives in other systems."
+requires-python = ">=3.12"
+dependencies = [
+    "PyYAML>=6.0.3",
+    "ladybug>=0.15.3",
+    "pyarrow>=14.0.0",
+    "httpx>=0.24.0",
+]
+
+[project.optional-dependencies]
+genai = [
+    "google-genai>=1.0.0",
+]
+tests = [
+    "pytest",
+    "requests",
+]
+
+[project.scripts]
+ladygraph-authoring = "ladygraph.authoring.cli:main"      # authoring tools (glossary builder); see docs/glossary_builder.example.yaml
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ladygraph*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]          # the lessons in ladygraph/tutorial are scripts you run, not tests
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+filterwarnings = ["ignore::DeprecationWarning"]

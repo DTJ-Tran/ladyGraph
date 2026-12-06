@@ -1,0 +1,42 @@
+# Vietnamese finance terms and the English the translator must use.
+#
+# `vi`            Vietnamese forms that trigger the rule (matched case-insensitively, NFC).
+# `en`            The English wording shown to the model.
+# `expect`        Lower-case stems. When a `vi` form is in the source, one of these must appear in the English.
+# `ok_if`         Optional. Vietnamese forms that make the English legitimate even when no `vi` form is present
+#                 (default: the `vi` forms). Used only by the contamination check.
+# `contamination` Default true. When an `expect` stem appears in the English but no `ok_if` form is in the source,
+#                 the translation is rejected (the model copied a glossary term into an unrelated sentence).
+#                 Set false for common words such as "limit" or "advance".
+#
+# Found by testing Gemma E4B (and the 1B model): without these the translator wrote "Director of Financial
+# Governance", "reimbursement" for "hoàn ứng", "acceptance minutes", and dropped "khoán".
+
+terms:
+  - {vi: [định mức], en: spending limit, expect: [limit], contamination: false}
+  - {vi: [tiếp khách], en: entertaining guests and clients, expect: [entertain]}
+  - {vi: [tạm ứng], en: cash advance, expect: [advance], contamination: false}
+  - {vi: [hoàn ứng], en: settle the advance, expect: [settl], contamination: false}
+  - {vi: [công tác phí], en: business travel expenses, expect: [business travel], ok_if: [công tác]}
+  - {vi: [phụ cấp lưu trú], en: accommodation allowance, expect: [accommodation]}
+  - {vi: [gtgt, giá trị gia tăng], en: VAT, expect: [vat, value-added, value added]}
+  - {vi: [giám đốc khối quản trị tài chính], en: Director of the Finance Administration Division, expect: [finance administration]}
+  - {vi: [tổng giám đốc], en: General Director, expect: [general director]}
+  - {vi: [phê duyệt], en: approve, expect: [approv], contamination: false}
+  - {vi: [biên bản nghiệm thu], en: acceptance record, expect: [acceptance record]}
+  - {vi: [nghiệm thu], en: acceptance, expect: [acceptance]}
+  - {vi: [hồ sơ thanh toán], en: payment file, expect: [payment file]}
+  - {vi: [khoán], en: lump-sum, expect: [lump]}
+  - {vi: [hội đồng quản trị], en: Board of Directors, expect: [board of directors]}
+  - {vi: [kiểm toán nội bộ], en: internal audit, expect: [internal audit]}
+
+# Few-shot examples, shown to the model in the system prompt. None of them is a test sentence.
+examples:
+  - vi: Định mức tiếp khách theo quý không được bù trừ sang quý sau.
+    en: The quarterly entertainment limit cannot be carried over to the next quarter.
+  - vi: Khoản tạm ứng tối đa 3.000.000 đồng/người/tháng phải được hoàn ứng trước khi đề nghị lần tiếp theo.
+    en: A cash advance of up to 3.000.000 dong per person per month must be settled before the next advance is requested.
+  - vi: Chi vượt 10% định mức cần Tổng Giám đốc phê duyệt.
+    en: Spending more than 10% above the limit needs approval from the General Director.
+  - vi: Hạn mức tạm ứng cho mỗi chuyến công tác là bao nhiêu?
+    en: What is the cash advance limit for each business trip?

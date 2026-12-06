@@ -1,0 +1,109 @@
+# Suggested ontology for the EXB finance and accounting policies.
+#
+# Built from two sources:
+#   docs/finance_accounting_okf       70 concepts. Types in use: Rule Set (13), Policy Document (12),
+#                                      Expense Cap Table (9), Form Template (8), Authority Table (2),
+#                                      Glossary, People Directory, FAQ, Process Document.
+#   docs/finance_accounting_knowlege  24 source documents, a FAQ, and 232 pass/fail test questions.
+#                                      Most questions ask about 'định mức' (caps), then approval,
+#                                      then forms and procedure.
+#
+# A `formula` concept points at the passage that states the calculation (evidence). Running the calculation
+# is not LadyGraph's job: a concept's `resource` can name the OKF Attested Computation that does it
+# (docs/finance_accounting_okf/computations/fuel-consumption.md), and that link is set by a human or config.
+#
+# Rule from INTERFACE.md §5: every type must answer a question that search actually asks.
+# The order matters for the extractor. Its prompt example uses the FIRST type and the LAST type,
+# so `limit` is first (a number a staff member looks up) and `body` is last (a unit or role).
+
+types:
+  limit:
+    description: >-
+      A cap, threshold or amount with its scope, such as "định mức tiếp khách 2 triệu đồng/người",
+      "mức tạm ứng tối đa 5.000.000 đồng/xe/tháng", "thẩm quyền TGĐ đến 3 tỷ". Answers "bao nhiêu".
+  rule:
+    description: >-
+      An obligation, condition, prohibition or principle, such as "định mức đã bao gồm thuế GTGT",
+      "không bù trừ định mức giữa các năm", "chi vượt định mức cần phê duyệt trước". Answers "có được không", "khi nào".
+  formula:
+    description: >-
+      A rule for calculating a value from named factors, such as the monthly fuel cap
+      "Mc = M1 x K1 x K2 x K3" (K1 urban, K2 load, K3 wear). Only when the text states the calculation itself.
+      Answers "tính như thế nào". The factors are `term`s; the result is a `limit`.
+  procedure:
+    description: >-
+      A named process or sequence of steps, such as "thanh toán tạm ứng", "hoàn ứng", "nghiệm thu hợp đồng",
+      "xử lý nợ", including its time limits (SLA). Answers "làm thế nào".
+  form:
+    description: >-
+      A form or supporting document that has to be filled in or attached, such as "MB01 Giấy đề nghị tạm ứng",
+      "bản cam kết thu nhập dưới 500 triệu", "biên bản nghiệm thu". Answers "cần hồ sơ gì".
+  expense:
+    description: >-
+      A kind of spending or a subject area it falls under, such as "tiếp khách", "công tác phí", "tạm ứng",
+      "thuê văn phòng", "xăng dầu xe ô tô". Limits and rules attach to an expense. Answers "chi phí nào".
+  term:
+    description: >-
+      A word or abbreviation with a defined business meaning, such as "khoán gọn", "Mức A / Mức B",
+      "HSTT", "trong ngân sách". Use it only when the text defines or explains the term.
+  document:
+    description: >-
+      A law, decision, circular or form that the text names, such as "Luật Kế toán", "QĐ XYZ/2026",
+      "QĐ.AA.007". Used for "căn cứ" questions. Never a passage's own article number.
+  body:
+    description: >-
+      A unit, committee or role that acts, approves or is responsible, such as "Tổng Giám đốc (TGĐ)",
+      "Giám đốc Khối QTTC", "Phòng KTNB", "HĐQT". Answers "ai" - who ?.
+
+relations:
+  APPLIES_TO:
+    description: A limit, rule or procedure covers an expense or a unit
+    from: [limit, rule, procedure]
+    to: [expense, body]
+    origin: llm
+  CALCULATES:
+    description: A formula produces a limit, or the cap of an expense
+    from: [formula]
+    to: [limit, expense]
+    origin: llm
+  USES:
+    description: A formula uses a factor or a limit as an input
+    from: [formula]
+    to: [term, limit]
+    origin: llm
+  APPROVED_BY:
+    description: Who has the authority to approve a limit, rule, procedure or expense. Authority comes in tiers, so there is no cap
+    from: [limit, rule, procedure, expense]
+    to: [body]
+    origin: llm
+  REQUIRES:
+    description: A procedure or rule needs a form, or another rule to be met first
+    from: [procedure, rule, limit]
+    to: [form, rule]
+    origin: llm
+  EXCEPTION_OF:
+    description: A rule or limit makes an exception to, or overrides, another rule or limit
+    from: [rule, limit]
+    to: [rule, limit]
+    origin: llm
+  RESPONSIBLE_FOR:
+    description: A unit or role owns a procedure or an expense
+    from: [body]
+    to: [procedure, expense]
+    origin: llm
+  BASED_ON:
+    description: A rule, limit or procedure cites a law or decision as its basis
+    from: [rule, limit, procedure]
+    to: [document]
+    origin: llm
+  AMENDS:
+    description: One document changes or replaces another
+    from: [document]
+    to: [document]
+    origin: document_amendments
+    requires_actor: human           # invariant 7: never produced by the extractor
+
+# Candidates, to add one at a time when an eval question needs them (INTERFACE.md §5):
+#   HAS_LIMIT       an expense links to its cap in a database or Attested Computation (a pointer set by config, not by the LLM)
+#   PART_OF         a clause belongs to an article (structural, comes from rag_chunks, not the LLM)
+#   SUPERSEDES      one version of a regulation replaces another (QĐ.AA.007 v2.0 replaces v1.1), once amendments are in the database

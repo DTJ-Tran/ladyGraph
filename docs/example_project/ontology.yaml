@@ -1,0 +1,5 @@
+types:
+  rule: {description: A limit, condition or entitlement}
+  unit: {description: A unit that acts or approves}
+relations:
+  APPROVED_BY: {description: A rule is approved by a unit, from: [rule], to: [unit]}

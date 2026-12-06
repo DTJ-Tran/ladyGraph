@@ -1,0 +1,38 @@
+@startuml ladygraph-search
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Search path: a question in, Hits with their live text out
+
+System_Ext(clefsvc, "Clef", "Modal, /v1/systemone")
+System_Ext(llmsvc, "LLM service", "Gemini on Vertex AI, or Gemma on Modal")
+System_Ext(models, "Local model files", "EmbeddingGemma and DecisionLite")
+System_Ext(postgres, "PostgreSQL", "Documents and passages")
+SystemDb_Ext(index, "Index", "index.lbdb file, or a Flight server")
+
+Container_Boundary(lg, "LadyGraph", "Python 3.12 library") {
+    Component(searcher, "Searcher", "retrieval/searcher.py", "Entry by vector, route, judge, hops (at most 2), resolve")
+    Component(embedder, "Embedder", "embedding/", "Embeds the question as a query")
+    Component(store, "ConceptSource", "stores/", "concepts_in and registry: the concepts and the context tree")
+    Component(decider, "Decider", "decision/base.py", "pick one option or none, score texts")
+    Component(clef, "SystemOneDecider", "decision/system_one.py", "Calls Clef over HTTP")
+    Component(lite, "DecisionLiteDecider", "decision/decision_lite.py", "Local model, option sets prepared once")
+    Component(judge, "LlmJudgeDecider", "decision/llm_judge.py", "An LLM rates each option from 0 to 10")
+    Component(lexical, "LexicalDecider", "decision/lexical.py", "No model of its own: compares words through an embedder (a hash embedder by default)")
+    Component(resolver, "SourceResolver", "sources/resolver.py", "Reads the live text, confirms the fingerprint")
+}
+
+Rel(searcher, embedder, "1. embeds the question")
+Rel(searcher, store, "2. reads concepts and contexts")
+Rel(store, index, "Reads")
+Rel(searcher, decider, "3. routes and judges")
+Rel(clef, decider, "Implements")
+Rel(lite, decider, "Implements")
+Rel(judge, decider, "Implements")
+Rel(lexical, decider, "Implements")
+Rel(searcher, resolver, "5. confirms each hit")
+Rel(clef, clefsvc, "POST /v1/systemone")
+Rel(lite, models, "DecisionLite SDK")
+Rel(judge, llmsvc, "LlmClient")
+Rel(embedder, models, "LiteRT")
+Rel(resolver, postgres, "Reads the passage by address")
+@enduml

@@ -1,0 +1,28 @@
+# LiteLLM proxy for the term-builder sandbox. Key comes from the environment (NVIDIA_NIM_API_KEY), never from this file.
+#   nim-big    -> NVIDIA NIM nemotron-3-ultra-550b      (drives the Claude Code harness as its engine)
+#   gemma-e4b  -> the user's Gemma E4B on Modal (kept for comparison)
+#   claude-cli -> Claude Code headless as a custom provider (reviewer / reference builder)
+model_list:
+  - model_name: nim-big
+    litellm_params: {model: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b, api_key: os.environ/NVIDIA_NIM_API_KEY, temperature: 0}
+  - model_name: nim-fast        # the same big model with thinking switched off: about 5-10x faster, for translation and copy tasks
+    litellm_params:
+      model: nvidia_nim/poolside/laguna-xs-2.1
+      api_key: os.environ/NVIDIA_NIM_API_KEY
+      temperature: 0
+      extra_body: {chat_template_kwargs: {enable_thinking: false}}
+  - model_name: gemma-e4b
+    litellm_params:
+      model: openai/google/gemma-4-E4B-it
+      api_base: https://your_modal_endpoint--your_modal_app_name.us-east.modal.run/v1 # this is for the placeholder of your self-hosted LLM endpoint (check the /ladyGraph/modal_deploy for known how to deploy)
+      api_key: none
+      temperature: 0
+  - model_name: claude-cli
+    litellm_params: {model: claude-cli/sonnet}
+litellm_settings:
+  callbacks: strip_thinking.strip_thinking   # see strip_thinking.py: Claude Code replays thinking blocks, which crash the nvidia_nim route
+  custom_provider_map:
+    - {provider: claude-cli, custom_handler: custom_handler.claude_cli}
+  drop_params: true
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

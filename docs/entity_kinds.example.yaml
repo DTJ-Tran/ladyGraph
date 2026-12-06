@@ -1,0 +1,90 @@
+# The `entities:` section of a ladygraph.yaml, next to `sources:`. An EXAMPLE for the policy documents of a fictional bank (EXB).
+# Read by sources/entities.py (`load_entities`); the regexes below are the part a deployment changes.
+# Reference: the module docstring of sources/entities.py and docs/INTERFACE.md, "Entity kinds".
+#
+# A kind says what a thing looks like (`pattern`, with named groups), how it is keyed (`key`: the groups that identify it, so
+# MB02 of one document is not MB02 of another), where its meaning is written (`resolvers`, tried in order) and what a good
+# answer is (`title`).
+#   {self}        the kind's own pattern, inside its resolvers
+#   {other_kind}  another kind's pattern, so a form code is built from a document code
+#   order         who owns a piece of text first. A composite kind (form_code) goes before the kind inside it (document_code),
+#                 and every resolver follows the same rule, so QĐ.AA.007 inside "MB02 / QĐ.AA.007" is never a document by itself
+#   answer        `title` (a code stands for a document or a form) or `expansion` (an abbreviation stands for a phrase)
+#   resolvers     metadata (a Document field holds the code; the Document title is the answer) | title (the code is inside the
+#                 Document title) | text (a regex over passages, with a named group `title`) | paren_initials (the words before
+#                 "(ABBR)" must spell it). `check: initials`, `tier` and `in_sections` are for abbreviations.
+#
+# A source has to put the code field on the Document for a `metadata` resolver: in a SQL source, `map.metadata: {policy_code: policy_code}`.
+entities:
+  order: [form_code, document_code, instrument_number, abbreviation]
+
+  # Entries become concepts (extractors/lexicon.py, LexiconExtractor). Leave this section out to keep the lexicon as a report only.
+  # A concept is titled by the code and described by its meaning, so a question that names either reaches it, and a document
+  # concept whose passage mentions a code gets a REFERS_TO link to it (declare REFERS_TO in the ontology, origin: entities).
+  # The numbers below are the defaults, tuned on one corpus (docs/PROGRESS.md): check them on yours.
+  concepts:
+    type: term                     # ontology type of these concepts
+    actor: example-entities            # who wrote the patterns: the code's user word is stamped human:example-entities
+    describe_resolved: "{meaning} ({code})."
+    describe_unresolved: "{code}, chưa có tên đầy đủ trong tài liệu đã nạp."
+    max_share: 0.08                # an entry in more than 8% of passages is a hub: no concept
+    min_passages_unresolved: 3     # with no meaning, it needs this many passages
+    lowercase_words: 3             # with no meaning, written normally this often (CHI, NAM): a word, not an abbreviation
+    evidence_per_document: 3       # mentions kept per document, the written meaning first
+    max_links: 4
+    heading_chars: 120             # a concept whose evidence starts in the first 120 characters is its passage's heading
+    max_codes_in_passage: 4        # and the passage may mention at most 4 codes
+
+  kinds:
+    document_code:
+      answer: title
+      pattern: '(?<![\w.])(?P<doc>[A-ZĐ]{1,3}[.\-][A-ZĐ]{2,3}[.\-]\d{3})(?:[ ]?v(?P<ver>\d+(?:\.\d+)?))?(?![\w])'
+      key: [doc]
+      label: Document codes
+      classes: {from: doc, by_prefix: {QT: process, "QĐ": regulation, QC: policy}}
+      title: &title
+        strip: [numbers, extension, kinds]       # drop table-cell numbers, a file extension, and any code found inside the title
+        min_words: 2
+        reject: ['tài liệu này chứa', 'số hiệu văn bản', '^phụ lục$', '^bước\b', '^giai đoạn$', 'cấm sao chép', 'đối với', '^thành phần', 'định nghĩa']
+      resolvers:
+        - {type: metadata, code: policy_code}
+        - {type: title, skip_title_matching: '^\s*(?:\d+[._ ]+)*(?:PL|MB|BM)[ ]?\d'}      # an appendix file is not its parent document
+        - {type: text, pattern: '(?P<title>[^.;\n]{10,160}?)\s*\(Mã số:\s*{self}\)'}
+        - {type: text, pattern: '{self}[ ]*\((?P<title>[^()\n]{6,100})\)'}
+
+    form_code:
+      answer: title
+      pattern: '(?<![\w.])(?P<form>(?:PL|MB|BM)[ ]?\d{1,3}(?:[ ]?[A-Z])?)[ ]?[/.\-][ ]?{document_code}'
+      key: [form, doc]
+      label: Form codes
+      title: *title
+      resolvers:
+        - {type: metadata, code: policy_code}
+        - {type: text, pattern: '\|\s*\d*\s*\|\s*{self}\s*\|\s*(?P<title>[^|\n]{4,110})\|'}      # a table row: | 1 | MB01/QĐ.BB.011 v1.0 | title |
+        - {type: text, pattern: '{self}[ ]*\n+[ ]*(?P<title>[A-ZĐ][^\n]{8,120})'}                # a header line under the code
+        - {type: text, pattern: '{self}[ ]*\((?P<title>[^()\n]{6,100})\)'}
+
+    instrument_number:                           # a decision number: 886/2026/QĐ-TGĐ
+      answer: title
+      pattern: '(?<![\w/])(?P<num>\d{1,5}/\d{4}/[A-ZĐ]{1,6}(?:-[A-ZĐ]{2,8})?)(?![\w])'
+      key: [num]
+      label: Decision numbers
+      title: *title
+      resolvers:
+        - {type: metadata, code: policy_code}
+
+    abbreviation:
+      answer: expansion
+      pattern: '(?<![\w.])(?P<abbr>[A-ZĐ]{2,8})(?![\w]|\.[\w])'      # a full stop after it ends a sentence; a dot and a letter is a dotted code
+      key: [abbr]
+      label: Abbreviations
+      resolvers:
+        - type: text                              # tier A: a definition list under "Từ viết tắt" or "Giải thích từ ngữ" is taken as written
+          tier: A
+          in_sections: 'viết tắt|giải thích từ ngữ|định nghĩa|thuật ngữ'
+          pattern: '(?m)^[ \t]*(?:[a-zđ]\)|[-•*])?[ \t]*{self}[ \t]*[:：][ \t]*(?P<title>[A-ZĐa-zđà-ỹ][^;\n]{2,90}?)[ \t]*(?:;|\.|$)'
+        - type: text                              # tier B: anywhere else the initials of the full form must spell the abbreviation
+          tier: B
+          check: initials
+          pattern: '(?m)^[ \t]*(?:[a-zđ]\)|[-•*]|\d+[.)])?[ \t]*{self}[ \t]*[:：][ \t]*(?P<title>[A-ZĐa-zđà-ỹ][^;\n]{2,90}?)[ \t]*(?:;|\.|$)'
+        - {type: paren_initials, tier: B}

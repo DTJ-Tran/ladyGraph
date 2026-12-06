@@ -1,0 +1,57 @@
+# A small ontology for the sample blueprint and note. Business configuration answers "how is this question handled?"
+# and a policy note answers "how much, who approves". Put each kind of thing in the type a search would look for.
+types:
+  routing:
+    description: >-
+      A rule that says where a question goes or what is done with it: a routing rule, an escalation rule, or a data
+      lookup rule, such as "questions about entertainment costs go to document search" or "complaints are handed off".
+      Answers "who or what handles this question".
+  term:
+    description: >-
+      A word or abbreviation with a defined meaning, together with other words people use for it, such as "TSCĐ"
+      for "tài sản cố định". Use it only when the text defines the term or lists its aliases.
+  topic:
+    description: A subject area that questions are grouped under, such as "Expenses" or "Approval limits".
+  limit:
+    description: A cap, threshold or amount with its scope, such as "entertainment costs are capped at 70% of the budget".
+  rule:
+    description: An obligation, condition or exception, such as "the Finance Board may raise the cap once per quarter".
+  expense:
+    description: A kind of spending that limits and rules attach to, such as "entertainment costs for guests".
+  body:
+    description: A unit, committee or role that acts or approves, such as "the Finance Board" or "the compliance desk".
+  level:
+    description: >-
+      One step of a controlled scale or one value of a controlled list, such as a confidentiality level ("Internal",
+      "Restricted") or a document type ("Policy", "Procedure"). Use it for the values of a vocabulary, not for rules.
+
+relations:
+  APPLIES_TO:
+    description: A routing rule, limit or rule covers a topic, an expense or a unit
+    from: [routing, limit, rule]
+    to: [topic, expense, body]
+    origin: llm
+  ALIAS_OF:
+    description: A term is another way of saying a topic, an expense or another term
+    from: [term]
+    to: [topic, expense, term]
+    origin: llm
+  LEVEL_OF:
+    description: A level or controlled value belongs to a topic, such as the confidentiality levels of the documents
+    from: [level]
+    to: [topic]
+    origin: llm
+  APPROVED_BY:
+    description: Who has the authority to approve a limit, a rule or an expense
+    from: [limit, rule, expense]
+    to: [body]
+    origin: llm
+  HANDED_TO:
+    description: A routing rule sends a question to a unit
+    from: [routing]
+    to: [body]
+    origin: llm
+  REFERS_TO:
+    description: A concept's passage mentions a code or an abbreviation that has its own concept
+    to: [term]
+    origin: entities      # made by the lexicon (extractors/lexicon.py), never offered to the LLM

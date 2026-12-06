@@ -1,0 +1,30 @@
+# The `glossary_builder:` section of a ladygraph.yaml (next to `prompt:`, `entities:` and `sources:`). An EXAMPLE for the policy documents of a fictional bank (EXB).
+# Read by authoring/config.py (`load_builder_config`). It configures an AUTHORING tool: nothing here runs at index or search time.
+#
+#   python -m ladygraph.authoring doctor --config ladygraph.yaml                      # is the claude CLI, the endpoint and the search key in place?
+#   python -m ladygraph.authoring build  --config ladygraph.yaml --source policies --dry-run
+#   python -m ladygraph.authoring build  --config ladygraph.yaml --source policies --out glossary.proposed.yaml
+#   python -m ladygraph.authoring approve --in glossary.proposed.yaml --confidence high         # or --terms THKH KHDN
+#
+# The output is in the llm/glossary.yaml format with `status: proposed`: the translator shows proposed terms to the model as hints and its
+# gate ignores them until a person approves them (`status: approved`). The prompt's `domain:` (prompt: section) is reused to say what the documents are.
+glossary_builder:
+  runner: claude_code
+  engine: my-fast-model             # the model name YOUR endpoint serves (docs/gateway_contract.md); a thinking-off alias is much faster for this job
+  gateway:
+    base_url: http://127.0.0.1:4000       # an endpoint you run outside ladyGraph
+    api_key_env: LADYGRAPH_GATEWAY_KEY    # the NAME of an environment variable; leave out if the endpoint does not check keys
+  source_language: Vietnamese
+  target_language: English
+  search:
+    provider: tavily                # none | tavily. The query is the term only (4 words, 40 characters at most), enforced in code, and logged.
+    api_key_env: TAVILY_SEARCH_API  # the key is read from this environment variable; it is never written to a file
+  candidates:
+    patterns:                       # what looks like a term worth deciding: acronyms, unit names, runs of capitalized words
+      - '\b[A-ZĐ]{2,8}(?:&[A-ZĐ]{2,8})?\b'
+      - '\b(?:Hub|Phòng|Khối) [A-ZĐ]\w+(?: [A-ZĐ]\w+)*'
+    ignore: ['^(STT|HUNG)$']        # stamps and form words that are not terms
+    min_count: 2
+    max_terms: 90
+  limits: {max_turns: 160, timeout_s: 3600, max_document_chars: 120000}
+  output: glossary.proposed.yaml

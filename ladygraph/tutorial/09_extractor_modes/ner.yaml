@@ -1,0 +1,11 @@
+# Mode 2: ner. A tagger finds the concepts in the document's OWN language; the model places them and finds relations.
+# Adds an `ner` section: the tagger model, and which labels to ask for (tagger label -> ontology type).
+extractor:
+  kind: ner
+  llm: {backend: litert, model: models/gemma-4-E2B-it-gpu.litertlm, device: gpu}
+  ner:
+    tagger: {tflite: models/gliner_gpu.tflite, tokenizer: models/gliner_small-v2.5, device: gpu}
+    labels: {rule: rule, unit: unit}
+    threshold: 0.5
+  # relations: false           # skip the one-call-per-document relations step
+  # relations_llm: {...}       # a stronger model for relations only

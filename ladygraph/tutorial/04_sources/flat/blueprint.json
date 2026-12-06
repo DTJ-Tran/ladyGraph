@@ -1,0 +1,31 @@
+{
+  "retrieval_mode": "mixed",
+  "rerank_enabled": true,
+  "query_route_rules": [
+    {"id": "entertainment", "label": "Entertainment expenses", "route": "direct_rag", "top_k": 5,
+     "markers": ["tiếp khách & chi phí & !hội nghị", "quà tặng"], "topic_ids": ["expenses", "approval"]},
+    {"id": "statistics", "label": "Statistics and counts", "route": "agent_v2",
+     "markers": ["thống kê", "bao nhiêu & tài liệu"], "topic_ids": []}
+  ],
+  "topic_taxonomy": [
+    {"id": "expenses", "label": "Expenses", "synonyms": ["chi phí", "kinh phí"]},
+    {"id": "approval", "label": "Approval limits", "synonyms": ["phê duyệt", "thẩm quyền"]}
+  ],
+  "glossary": [
+    {"term": "TSCĐ", "aliases": ["tài sản cố định"], "note": "Fixed assets. Not the same as supplies."},
+    {"term": "máy tính", "aliases": ["laptop", "máy tính xách tay"], "note": ""}
+  ],
+  "escalation": {
+    "default_contact": {"label": "Compliance desk", "channel": "phone"},
+    "rules": [
+      {"id": "complaint", "label": "Complaints", "markers": ["khiếu nại & !góp ý"], "when": "manual",
+       "action": "refuse_then_handoff", "notify": "someone@example.com"}
+    ]
+  },
+  "data_tool_rules": [
+    {"id": "headcount", "label": "Headcount lookup", "markers": ["số nhân sự"], "connector_id": "hr_db",
+     "operation": "count_staff", "enabled": true},
+    {"id": "retired", "label": "Old report", "markers": ["báo cáo cũ"], "connector_id": "hr_db",
+     "operation": "old_report", "enabled": false}
+  ]
+}

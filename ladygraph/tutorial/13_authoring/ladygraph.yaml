@@ -1,0 +1,22 @@
+# Config for the REAL term-list builder in lesson 13 (hello_build.py uses a scripted agent instead; this file runs the real one).
+# Read by `python -m ladygraph.authoring` (see run.sh). It needs a gateway: the one from tutorial/07_translation/liteLLMExample.
+prompt:
+  domain: Vietnamese finance policy text           # reused by the builder to say what the documents are
+
+glossary_builder:
+  runner: claude_code
+  engine: nim-fast                  # a model alias the gateway serves. It must call tools; thinking off is much faster. NOT claude-cli (no tool use).
+  gateway:
+    base_url: http://127.0.0.1:4000
+    api_key_env: LITELLM_MASTER_KEY # the NAME of the variable; run.sh sets it to sk-anything unless you set your own
+  source_language: Vietnamese
+  target_language: English
+  search:
+    provider: none                  # none = no web search. Set tavily and export TAVILY_SEARCH_API to let the agent look up PUBLIC terms.
+    api_key_env: TAVILY_SEARCH_API
+  candidates:
+    ignore: ['^(ID|OK|STT)$']       # stamps and form words that are not terms
+    min_count: 2
+    max_terms: 30
+  limits: {max_turns: 60, timeout_s: 900, max_document_chars: 120000}
+  output: glossary.proposed.yaml

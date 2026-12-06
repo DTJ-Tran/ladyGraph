@@ -1,0 +1,28 @@
+@startuml ladygraph-stores
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Stores: the same index in memory, in a file, or behind a server
+
+SystemDb_Ext(lbdb, "Index file", "index.lbdb")
+System_Ext(flight, "ladybug-flight-server", "Rust, our build: transaction action, tokens, read-only plain queries")
+
+Container_Boundary(lg, "LadyGraph: stores/", "Python 3.12") {
+    Component(openidx, "open_index", "stores/index.py", "A grpc:// address, an index file, or a build folder")
+    Component(memory, "InMemoryStore", "stores/memory.py", "The reference for tests")
+    Component(local, "LadybugStore", "stores/ladybug.py", "Embedded engine, one writer, all-or-nothing saves, can open read-only")
+    Component(remote, "LadybugFlightStore", "stores/ladybug_flight.py", "Reads as plain queries, saves as one transaction action, plans again on conflict")
+    Component(plan, "plan", "stores/plan.py", "Plans a save: reads only, ends in the exact list of statements and a revision step")
+    Component(reads, "reads", "stores/reads.py", "How rows become Concepts, Contexts and Edges. Imports no database engine")
+}
+
+Rel(openidx, local, "File or folder")
+Rel(openidx, remote, "grpc:// address")
+Rel(local, plan, "Runs the plan in its own transaction")
+Rel(remote, plan, "Sends the plan to the server")
+Rel(plan, reads, "Uses the read side")
+Rel(local, reads, "Uses")
+Rel(remote, reads, "Uses")
+Rel(local, lbdb, "Opens", "ladybug engine")
+Rel(remote, flight, "Arrow Flight over gRPC", "pyarrow")
+Rel(flight, lbdb, "Owns the file")
+@enduml

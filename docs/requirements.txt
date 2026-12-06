@@ -1,0 +1,36 @@
+# LadyGraph: Python packages for running the code, the tests and the tutorials.
+# Install from the ladyGraph/ folder:   pip install -r docs/requirements.txt
+# Python 3.12 or newer. Lower bounds only (">="): they are the versions the code was developed with
+# (see "Dependencies" in README.md). A host project with its own lock file should pin its own.
+
+# --- core: always needed ---
+pydantic>=2.13
+PyYAML>=6.0.3
+httpx>=0.24
+ladybug>=0.15.3
+pyarrow>=14
+
+# --- sources (tutorial 04, 08, 12): reading documents from Postgres ---
+SQLAlchemy>=2.0.52
+psycopg[binary]>=3.2        # use the URL form postgresql+psycopg://  (psycopg2-binary also works with postgresql://)
+
+# --- LLM layer: Gemini, a LiteLLM gateway, a local LiteRT model (tutorial 03, 07, 08, 12) ---
+google-adk>=2.9.2
+google-genai>=1.0
+litellm[proxy]>=1.99        # [proxy] is needed to RUN the gateway in tutorial/07_translation/liteLLMExample
+litert-lm-api>=0.20.0       # local .litertlm models (embedding, local LLM)
+
+# --- tests and demo scripts ---
+pytest>=9
+requests>=2.34
+cryptography>=50            # tests build a throwaway service-account key
+
+# --- optional ---
+# numpy>=2.4                       # the span decoder in ner/
+# tokenizers>=0.22                 # GLiNER tokenizer, no torch (tutorial 06)
+# ai-edge-litert-nightly           # runs a GLiNER .tflite (tutorial 06, real model only)
+# huggingface_hub>=1.33            # find a GLiNER checkpoint by name
+# gliner>=0.2.27                   # reference tokenizer for the tests; pulls in torch
+# modal>=1.5                       # modal_deploy/ only
+# adbc-driver-flightsql>=1.13      # ADBC way of calling the Flight server
+# -e ../decision_lite              # DecisionLite (tutorial 11); a local folder, not on PyPI

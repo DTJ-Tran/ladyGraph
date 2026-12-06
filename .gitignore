@@ -1,0 +1,52 @@
+# generated or machine-specific files: never commit these
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.cache/
+*.lbdb
+.env
+
+# Python tooling
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+.ipynb_checkpoints/
+
+# environments and secrets: keep only the example file
+.venv/
+venv/
+.env.*
+!.env.example
+
+# index and database files the demos and tutorials create
+*.ladb
+*.lbdb.wal
+
+# lesson output (tutorial/13_authoring: run.sh and hello_build.py write here) and the authoring CLI's default work folder
+ladygraph/tutorial/*/_out/
+glossary_work/
+
+# logs
+*.log
+
+# model files are large and live outside the repo (Graphindex/model/)
+*.litertlm
+*.tflite
+
+# Claude Code: keep the shared .claude/settings.json, ignore the personal and per-session parts
+.claude/settings.local.json
+.claude/worktrees/
+.deepeval/
+
+# editor and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Claude Code and deepeval: personal tooling, never committed
+.claude/
+.deepeval/

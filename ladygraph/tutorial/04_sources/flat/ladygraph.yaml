@@ -1,0 +1,59 @@
+# Two sources that need no database. Paths are relative to this file.
+sources:
+  # Business configuration kept as JSON (or YAML). `rules` pick the entries to ingest and say how to read them.
+  - name: blueprint
+    kind: json
+    scheme: bp
+    path: blueprint.json                    # or: path: blueprints/{scope}.json
+    triage:                                 # let a Decider judge fields the rules do not mention (see sources/triage.py)
+      cache: triage.json                    # its answers, saved once. Later runs only read this file. Edit it to override
+    rules:
+      - pointer: /query_route_rules/*       # one Document per rule
+        kind: routing rule                  # becomes metadata and the context label
+        id: id                              # names the unit. It stays out of the text because `title` is another field
+        title: label
+        render: { markers: dnf }            # "a & b & !c" becomes: mentions "a" and "b" but not "c"
+        labels:
+          markers: A question is routed here when it
+          route: Route to
+          top_k: Passages to retrieve
+          topic_ids: Topics
+        metadata: { topics: topic_ids }
+      - pointer: /topic_taxonomy/*
+        kind: topic
+        id: id
+        title: label
+        labels: { synonyms: Also called }
+      - pointer: /glossary/*
+        kind: glossary
+        id: term                            # the term is the title too, so it stays in the text and can be quoted
+        title: term
+        labels: { aliases: Users also write, note: Note for the answer }
+      - pointer: /escalation/rules/*
+        kind: escalation rule
+        id: id
+        title: label
+        render: { markers: dnf }
+        labels: { markers: Escalate when the question }    # `when`, `action` and `notify` are left to triage
+      - pointer: /data_tool_rules/*
+        kind: data tool rule
+        id: id
+        title: label
+        where: { enabled: true }            # a switched-off rule is skipped
+        render: { markers: dnf }
+        labels: { markers: Call it when the question, connector_id: Connector, operation: Operation }
+
+  # Markdown: one Document per `##` section. Front matter becomes metadata, validity and access labels.
+  - name: notes
+    kind: markdown
+    scheme: md
+    path: knowledge                         # a folder, a file, or a glob such as knowledge/**/*.md
+    split_level: 2
+
+  # The same rules also work on a pydantic model. The provider returns the model for a scope. In the host project:
+  #
+  # - name: blueprint_live
+  #   kind: pydantic
+  #   scheme: bp
+  #   provider: host_app.services.settings:load_settings
+  #   rules: [...same as above...]

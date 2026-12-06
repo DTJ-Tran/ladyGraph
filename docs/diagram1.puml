@@ -1,0 +1,52 @@
+@startuml ladygraph-components
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title LadyGraph: components (one per Python package)
+
+Person(dev, "Developer or job", "Builds and updates the index, asks questions")
+
+Container_Boundary(lg, "LadyGraph", "Python 3.12 library") {
+    Component(core, "core", "pydantic", "Data model, interfaces (Source, Extractor, GraphStore, Embedder, Resolver), merge rules, validation, the update loop run_update.\nTutorial: tutorial/01_core")
+    Component(sources, "sources", "SQLAlchemy", "Reads Documents from SQL. A Resolver reads the live text back.\nTutorial: tutorial/04_sources")
+    Component(extractors, "extractors", "LLM prompts", "One changed Document in, one Contribution out.\nTutorial: tutorial/08_extractors")
+    Component(llm, "llm", "google-adk, google-genai", "LlmClient: structured JSON from Gemini or a LiteLLM endpoint. Translation. Google sign-in.")
+    Component(embedding, "embedding", "litert-lm-api, google-genai", "Embedders: EmbeddingGemma on this machine, or Vertex AI.\nTutorial: tutorial/02_embedding")
+    Component(decision, "decision", "httpx, decision-sdk", "Deciders that pick one option or score texts: DecisionLite, Clef, LLM judge, lexical.\nTutorial: tutorial/11_decision")
+    Component(retrieval, "retrieval", "Python", "Searcher: entry by vector, routing down the context tree, judging, relation hops, resolve.\nTutorial: tutorial/12_retrieval")
+    Component(stores, "stores", "ladybug, pyarrow", "GraphStore implementations: in memory, embedded LadybugDB, Flight client. open_index.\nTutorial: tutorial/10_stores")
+}
+
+System_Ext(postgres, "PostgreSQL", "Documents and passages")
+System_Ext(modal, "Modal endpoints", "Gemma E4B and Clef (/v1/systemone)")
+System_Ext(vertex, "Google Vertex AI", "Gemini and embedding models")
+System_Ext(models, "Local model files", "EmbeddingGemma .litertlm")
+SystemDb_Ext(lbdb, "Index file", "index.lbdb, LadybugDB")
+System_Ext(flight, "ladybug-flight-server", "Rust, Arrow Flight, transaction action")
+
+Rel(dev, core, "Builds and updates", "01_build_index.py")
+Rel(dev, retrieval, "Searches", "02_search.py")
+
+Rel(core, sources, "Reads changed Documents", "Source")
+Rel(core, extractors, "Asks for a Contribution", "Extractor")
+Rel(core, stores, "Validates, then applies it", "GraphStore")
+Rel(extractors, llm, "Asks for concepts as JSON")
+Rel(extractors, embedding, "Embeds descriptions and contexts")
+Rel(retrieval, embedding, "Embeds the question")
+Rel(retrieval, decision, "pick and score")
+Rel(retrieval, stores, "Reads concepts and the context tree", "ConceptSource")
+Rel(retrieval, sources, "Reads the live text of a hit", "Resolver")
+Rel(decision, llm, "LLM judge, translation")
+Rel(decision, embedding, "Lexical decider compares through an embedder")
+Rel(embedding, llm, "Google sign-in", "llm/auth.py")
+
+Rel(sources, postgres, "SQL", "SQLAlchemy")
+Rel(llm, modal, "Gemma", "OpenAI-compatible API")
+Rel(llm, vertex, "Gemini", "google-genai")
+Rel(embedding, vertex, "embed_content", "google-genai")
+Rel(embedding, models, "Runs locally", "LiteRT-LM")
+Rel(decision, modal, "Clef", "POST /v1/systemone")
+Rel(decision, models, "Runs locally", "DecisionLite SDK")
+Rel(stores, lbdb, "Opens as the only writer, or read-only", "ladybug")
+Rel(stores, flight, "Reads, and saves with one action", "Arrow Flight")
+Rel(flight, lbdb, "Owns the file")
+@enduml

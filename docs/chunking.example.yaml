@@ -1,0 +1,24 @@
+# The `chunking:` section of a ladygraph.yaml, written for ONE document type: a Vietnamese bank policy decision, converted from a scanned PDF.
+# These are the patterns the chunker was tuned on (one document), so treat them as a worked example, not as defaults. Read by chunking/config.py.
+# It goes under a markdown source:   sources: [{name: policy, kind: markdown, scheme: pol, path: docs/*.md, chunking: {...this...}}]
+ranks:                                   # heading patterns, highest rank first (the first one that matches wins)
+  - 'PHỤ LỤC\s+([IVXLC\d]+)'             # 0 appendix
+  - 'Chương\s'                           # 1 chapter
+  - 'Điều\s+\d+\.'                       # 2 article
+  - '\d+\.\d+\.?|\d+\.\s'                # 3 clause: 1.1 or 1.
+  - '[a-zđ]\)'                           # 4 item: a)
+appendix_rank: 0
+body_starts_at_rank: 2                   # the first article ends the preamble (the "grounds" of the decision)
+end_pattern: 'Nơi nhận|(TM|KT)\.|QUYỀN HẠN|CHỨC VỤ|Hà Nội, ngày.*tháng.*năm'    # the signature block: kept out of the index
+long_heading_ranks: [2, 3, 4]            # these often hold a whole sentence: their words are kept as text too
+formula_ranks: [3]                       # "1.2 A = B x C" is a formula, not a clause heading
+glue: '(?<=\S) (?=Điều \d+\.\s)'         # the OCR glued "Điều 5." after the previous sentence
+glued_bullets: ' - (?=[A-ZĐ])'
+head_lines: 22                           # the e-signature header: signer, time, code. Its ASCII words are stamps
+stamp_patterns: ['MB\d+/QĐ\.DD\.\d+', '\d\d:\d\d(:\d\d?)?:?']
+replacements: {"&lt;": "<", "&gt;": ">", "&amp;": "&", "\\_": " ", "_": " "}
+numeric_columns: 'Tỷ trọng|Trọng số|Mức trần|Điểm'
+repairs:
+  - {pattern: '\(([^()\n]+)\n([^()\n]+\))', replace: "(\\1 - \\2"}                # a formula split inside parentheses: the OCR lost the minus (a guess)
+  - {pattern: '[ ]*[\uf000-\uf8ff][ ]*', replace: "\n- "}                                  # any private-use glyph (U+F000 to U+F8FF) the OCR used as a bullet; a regex escape because the glyphs are invisible
+  - {pattern: '; (QUYẾT ĐỊNH) (\d)', replace: ";\n\\1\n\\2"}                  # "Căn cứ ...; QUYẾT ĐỊNH 1.1 ..." glued on one line

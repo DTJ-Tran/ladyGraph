@@ -1,0 +1,16 @@
+# Mode 3: translate_ner. The text is translated, the tagger finds concepts in the translation, and each find is mapped back to
+# words of the ORIGINAL. Use it when the tagger does not know the document's language.
+# Adds a `translate` section: the languages. Each model below it is optional and falls back to `llm`.
+extractor:
+  kind: translate_ner
+  llm: {backend: litert, model: models/gemma-4-E2B-it-gpu.litertlm, device: gpu}
+  ner:
+    tagger: {tflite: models/gliner_gpu.tflite, tokenizer: models/gliner_small-v2.5, device: gpu}
+    labels: {rule: rule, unit: unit}
+    threshold: 0.5
+  translate:
+    translation: {source_language: Spanish, target_language: English, domain: policy text}
+    # translate_llm: {...}       # who translates (default: llm)
+    # backquote_llm: {...}       # who finds the original words behind a concept (default: llm)
+    # escalate_llm: {...}        # a stronger model, only for a line whose translation fails the check
+    # verify_llm: {...}          # a checking model that reports errors

@@ -1,0 +1,29 @@
+{
+  "decisions": {
+    "data tool rule | enabled | a yes or no switch": {
+      "asked": "Field \"enabled\" of a data tool rule: it holds a yes or no switch.",
+      "decided_by": "decision-lite/embeddinggemma-2-text-270m.litertlm",
+      "keep": false,
+      "p_setting": 0.759
+    },
+    "escalation rule | action | a short identifier": {
+      "asked": "Field \"action\" of a escalation rule: it holds a short identifier.",
+      "decided_by": "decision-lite/embeddinggemma-2-text-270m.litertlm",
+      "keep": true,
+      "p_setting": 0.691
+    },
+    "escalation rule | notify | an e-mail address": {
+      "asked": "Field \"notify\" of a escalation rule: it holds an e-mail address.",
+      "decided_by": "decision-lite/embeddinggemma-2-text-270m.litertlm",
+      "keep": false,
+      "p_setting": 0.975
+    },
+    "escalation rule | when | a short identifier": {
+      "asked": "Field \"when\" of a escalation rule: it holds a short identifier.",
+      "decided_by": "decision-lite/embeddinggemma-2-text-270m.litertlm",
+      "keep": false,
+      "p_setting": 0.734
+    }
+  },
+  "format": "ladygraph/field-triage/v1"
+}

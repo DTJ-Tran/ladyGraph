@@ -1,0 +1,304 @@
+{
+  "format": "example-domain-config",
+  "version": 1,
+  "exported_at": "2026-01-15T09:00:00.000000+00:00",
+  "source": {
+    "domain_id": "service-change",
+    "display_name": "Service Change Management Policy"
+  },
+  "config": {
+    "description": "",
+    "owner_unit": "Service Management Office, Example Bank",
+    "sample_questions": [],
+    "system_prompt": "Write to owner@example.com when a change cannot follow the standard process.",
+    "prompt_blocks": [
+      {
+        "id": "role",
+        "title": "Notice release environment status contact.",
+        "kind": "public",
+        "text": "Write to owner@example.com when a change cannot follow the standard process."
+      },
+      {
+        "id": "presentation",
+        "title": "Record outage desk service approval plan.",
+        "kind": "public",
+        "text": "Policy change window review ticket schedule emergency reviewer update incident policy change window review ticket schedule emergency reviewer update incident policy change window review ticket schedule emergency reviewer update incident policy change window review ticket schedule emergency reviewer update incident."
+      },
+      {
+        "id": "internal-rules",
+        "title": "change request",
+        "kind": "secret",
+        "text": "Rollback owner impact notice release environment status contact exception request rollback owner impact notice release environment status contact exception request rollback owner impact notice release environment status contact exception request rollback owner impact notice release environment status contact exception request rollback owner impact notice release environment status contact exception request rollback owner impact notice release environment status contact exception request rollback owner impact notice release environment status contact exception request rollback owner impact notice."
+      }
+    ],
+    "skills": [],
+    "blueprint": {
+      "retrieval_mode": "policy_qa",
+      "retrieval_sources": "merge",
+      "query_rewrite_enabled": null,
+      "thinking_budget": null,
+      "answer_temperature": null,
+      "frequency_penalty": null,
+      "table_row_expansion": null,
+      "table_expansion_max_chars": null,
+      "suggestions_enabled": true,
+      "forms_enabled": true,
+      "casebook_recheck": false,
+      "context_chunk_max_chars": null,
+      "context_max_chars": null,
+      "casebook_dialog": false,
+      "casebook_selector": false,
+      "casebook_reference_policy": "related",
+      "assistant_intro": {
+        "enabled": null,
+        "description": "",
+        "out_of_scope": "",
+        "greet_by_name": true,
+        "llm_intent": false
+      },
+      "answer_closing_note": "",
+      "casebook_analogy": "broad",
+      "casebook_case_notes": [],
+      "rerank_enabled": null,
+      "agent_v2_enabled": null,
+      "answer_engine": null,
+      "dashboards": {
+        "enabled": false,
+        "authors": [],
+        "preview_refresh_mode": "periodic",
+        "preview_refresh_minutes": 30,
+        "max_scopes_per_run": 30,
+        "max_ai_scopes_per_run": 10,
+        "plan_budget_s": 120,
+        "scope_run_budget_s": 1200,
+        "personal_row_sources": []
+      },
+      "agent_tasks_enabled": false,
+      "default_chunking_strategy": null,
+      "metadata_schema": {
+        "required_fields": [
+          {
+            "id": "doc_type",
+            "label": "service outage",
+            "type": "select",
+            "required": true,
+            "options": [
+              "rollback plan",
+              "approval window",
+              "emergency change",
+              "release notes",
+              "impact review",
+              "maintenance notice",
+              "standard change"
+            ],
+            "help_text": null
+          },
+          {
+            "id": "confidentiality",
+            "label": "risk rating",
+            "type": "select",
+            "required": true,
+            "options": [
+              "change owner",
+              "test evidence",
+              "freeze period"
+            ],
+            "help_text": null
+          },
+          {
+            "id": "effective_date",
+            "label": "peer review",
+            "type": "date",
+            "required": true,
+            "options": [],
+            "help_text": null
+          },
+          {
+            "id": "responsible_person",
+            "label": "incident link",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": null
+          }
+        ],
+        "optional_fields": [
+          {
+            "id": "expiry_date",
+            "label": "downtime estimate",
+            "type": "date",
+            "required": false,
+            "options": [],
+            "help_text": null
+          },
+          {
+            "id": "policy_code",
+            "label": "backup check",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": null
+          },
+          {
+            "id": "tags",
+            "label": "go live",
+            "type": "tags",
+            "required": false,
+            "options": [],
+            "help_text": null
+          },
+          {
+            "id": "sub_category",
+            "label": "status page",
+            "type": "select",
+            "required": false,
+            "options": [
+              "Risk standard checklist record outage desk service approval.",
+              "post change review",
+              "Reviewer update incident policy change window review ticket.",
+              "Contact exception request rollback owner impact."
+            ],
+            "help_text": null
+          }
+        ]
+      },
+      "topic_taxonomy": [],
+      "query_route_rules": [
+        {
+          "id": "incident_handling",
+          "label": "Approval plan team risk standard checklist record.",
+          "markers": [
+            "change request 1",
+            "service outage 1",
+            "Ticket schedule emergency reviewer update incident.",
+            "rollback plan 1",
+            "approval window 1",
+            "emergency change 1",
+            "release notes 1",
+            "impact review 1",
+            "maintenance notice 1",
+            "standard change 1",
+            "ch.aa.002",
+            "risk rating 1",
+            "change owner 1"
+          ],
+          "route": "direct_rag",
+          "topic_ids": [],
+          "metadata_filters": {
+            "sub_category": [
+              "test evidence 1"
+            ]
+          },
+          "top_k": null
+        },
+        {
+          "id": "change_freeze",
+          "label": "Release environment status contact exception request rollback owner.",
+          "markers": [
+            "freeze period 1",
+            "peer review 1",
+            "incident link 1",
+            "downtime estimate 1",
+            "backup check 1",
+            "go live 1",
+            "status page 1",
+            "Outage desk service approval plan team.",
+            "post change review 2",
+            "change request 2",
+            "service outage 2",
+            "rollback plan 2",
+            "approval window 2",
+            "Change window review ticket schedule emergency reviewer.",
+            "emergency change 2",
+            "ch.aa.001"
+          ],
+          "route": "direct_rag",
+          "topic_ids": [],
+          "metadata_filters": {
+            "sub_category": [
+              "Owner impact notice release environment status contact exception."
+            ]
+          },
+          "top_k": null
+        }
+      ],
+      "data_question_keywords": [],
+      "data_tool_rules": [],
+      "composer_tasks": {
+        "hidden": [],
+        "custom": []
+      },
+      "citation_policy": {
+        "dominant_document": false,
+        "max_documents": 3,
+        "min_score": 0.55,
+        "max_citations": 10,
+        "show_citations": true
+      },
+      "tool_policy": {
+        "enabled_tiers": [
+          0,
+          1
+        ],
+        "disabled_tools": []
+      },
+      "data_policy": {
+        "sql_timeout_ms": null,
+        "max_result_rows": null,
+        "excluded_tables": [],
+        "blocked_fields": [],
+        "privacy": {
+          "block_other_person": null,
+          "blocked_topics": [],
+          "allow_self": false,
+          "min_group_size": 5,
+          "self_identity": []
+        },
+        "calendar": {
+          "fiscal_year_start_month": 1,
+          "week_start": "monday",
+          "holidays": [],
+          "compare_points": []
+        }
+      },
+      "visualization_suggestions": {
+        "enabled": null,
+        "max": 2
+      },
+      "eval_policy": {
+        "min_pass_ratio": 0.8,
+        "min_grounding_ratio": 0.6
+      },
+      "escalation": {
+        "default_contact": {},
+        "rules": []
+      },
+      "grounding_policy": {
+        "mode": "off",
+        "min_ratio": 0.6
+      },
+      "faq_policy": {
+        "semantic_enabled": false,
+        "semantic_threshold": 0.86,
+        "fallback_jaccard": true
+      },
+      "glossary": [
+        {
+          "term": "release notes 2",
+          "aliases": [
+            "impact review 2"
+          ],
+          "note": "maintenance notice 2"
+        }
+      ],
+      "output_rules": [],
+      "output_format": {
+        "enabled": false,
+        "instructions": "",
+        "sections": [],
+        "check": "monitor"
+      }
+    },
+    "bigquery_source_defaults": []
+  }
+}

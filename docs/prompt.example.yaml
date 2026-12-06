@@ -1,0 +1,30 @@
+# The `prompt:` section of a ladygraph.yaml, next to `sources:` and `entities:`. An EXAMPLE for the EXB policy documents:
+# it reproduces the wording the extractor had before the prompt became config. Read by extractors/prompt.py (`load_prompt`).
+# With no `prompt:` section the default wording is used, which names no domain and no language.
+#
+#   domain               "You index <domain>."
+#   concept_hint         what counts as a concept here: "A concept is <concept_hint>."
+#   word_language        how the concept's word is written
+#   description_language optional; leave out to let the model choose
+#   skip                 one bullet each: "Skip <item>."
+#   extra                optional free text added after the rules
+#   example              optional few-shot. A type is an ontology type, or @first / @last (the first / last type of the
+#                        ontology). An example naming a type the ontology lacks is left out, with a warning.
+#   pick                 the prompt that places a concept in the topic tree: domain (default: the one above), the language
+#                        of a new topic label, and an example label
+#   contact_note         the fixed note added to a concept whose evidence is a contact sentence
+prompt:
+  domain: Vietnamese bank policy text
+  concept_hint: "something a staff member could search for: a limit, rule, condition, procedure, document, or the unit or role that acts or approves"
+  word_language: Vietnamese with diacritics
+  skip:
+    - 'article numbers ("Điều 5") and anything the passage only mentions without saying something about it'
+  example:
+    passage: "Điều 9. Mức chi hội thảo tối đa 2 triệu đồng/người, do Phòng Hành chính duyệt."
+    candidates:
+      - {word: mức chi hội thảo, type: "@first", description: Maximum spend per person at a seminar is 2 million dong., quote: Mức chi hội thảo tối đa 2 triệu đồng/người}
+      - {word: Phòng Hành chính, type: "@last", description: The department that approves seminar spending., quote: do Phòng Hành chính duyệt}
+  pick:
+    domain: Vietnamese bank policies
+    label_language: Vietnamese
+    label_example: Chi phí tiếp khách

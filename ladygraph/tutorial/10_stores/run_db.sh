@@ -1,0 +1,1 @@
+"${LADYBUG_FLIGHT_SERVER:-$(dirname "$0")/../../../ladybug-adbc-rs/target/release/ladybug-flight-server}" --db /tmp/hello.lbdb --port 50061 --no-demo

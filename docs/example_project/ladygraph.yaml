@@ -1,0 +1,27 @@
+# The one file a program is given. Paths are relative to this folder.
+ontology: ontology.yaml
+glossary: glossary.yaml            # leave out if you do not translate
+
+prompt:
+  domain: company HR policy notes
+  word_language: English
+
+sources:
+  - name: notes
+    kind: markdown
+    scheme: notes
+    path: notes/*.md
+    split_level: 2
+
+extractor:
+  kind: llm_okf                    # change to ner (or LADYGRAPH_EXTRACTOR=ner) to use the tagger below
+  llm:
+    backend: litert
+    model: models/gemma-4-E2B-it-gpu.litertlm
+    device: gpu
+  ner:
+    tagger:
+      tflite: models/gliner_gpu.tflite
+      tokenizer: models/gliner_small-v2.5
+      device: gpu
+    labels: {organization: unit, "performance indicator": rule}
