@@ -1,6 +1,29 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/ladygraph-lockup-reverse.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/ladygraph-lockup.svg">
+    <img alt="ladyGraph" src="docs/images/ladygraph-lockup.svg" width="360">
+  </picture>
+</p>
+
 # LadyGraph
 
-LadyGraph is a knowledge-graph index over policy documents. It reads documents from other systems, uses an LLM to find the concepts in them, and records those concepts, how they relate, and exactly where each one is grounded. A question is answered by walking that index, and the answer carries a pointer to the original text.
+LadyGraph is a knowledge-graph index over business internal documents. Those documents can include skills, policies and guidelines, or business-application configurations. It accepts documents from other systems: a vector database (where the documents have already been chunked), an ACID database such as SQL or Postgres, a document-oriented database, or simply JSON files. It uses an LLM to find the concepts in them, and records those concepts, how they relate, and exactly where each one is grounded. A question is answered by walking that index, and the answer carries a pointer to the original text.
+
+**Documentation:** <https://daves-tran.mintlify.app/>
+
+### Where documents come from
+
+| The system holding your documents | How LadyGraph reads it |
+|---|---|
+| An ACID database: SQL, Postgres | `kind: sql` (`SqlSource`). You write the queries that list the documents and read their chunks. Tested on SQLite. The Postgres queries have not been run against a production database. |
+| JSON or YAML files, such as rules, glossaries and settings | `kind: json` (`JsonSource`). Rules pick the entries, or `auto: {}` finds the knowledge from the shape of the data. |
+| An application's configuration as Python objects | `kind: pydantic` (`PydanticSource`). |
+| Markdown files, such as skills, policies and guidelines | `kind: markdown` (`MarkdownSource`). Headings split a file into documents. |
+| A vector database that holds chunked documents | No built-in adapter. Implement the `Source` interface (`manifest` and `read`) and return each document with its chunks as passages. |
+| A document-oriented database | No built-in adapter. Implement the `Source` interface, or export the documents as JSON files for `JsonSource`. |
+
+See [Config and markdown sources](#config-and-markdown-sources) for the config of each kind.
 
 The ideas that shape the code:
 
